@@ -4,7 +4,13 @@ declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
+use App\Annulation;
 use App\Database;
+use App\Dates;
+use App\Delai;
+use App\Disponibilite;
+use App\Tarif;
+use App\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -22,6 +28,102 @@ Flight::route('GET /', function () {
     ]);
 });
 
-// Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
+/**
+ * Réaffiche la page d'accueil avec un message (succès ou erreur).
+ */
+function afficherAccueil(PDO $pdo, string $message, string $type, array $saisie, string $dateJour): void
+{
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => $message,
+        'type' => $type,
+        'saisie' => $saisie,
+        'dateJour' => $dateJour,
+    ]);
+}
+
+// T1 : réservation. Ordre des contrôles : R1, R2, R3, R4, puis prix et enregistrement.
+// Le premier refus s'affiche seul et rien n'est enregistré.
+Flight::route('POST /reserver', function () {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
+
+    $client = trim((string) ($donnees['client'] ?? ''));
+    $menu = (string) ($donnees['menu'] ?? '');
+    $couverts = (string) ($donnees['couverts'] ?? '');
+    $dateDebut = (string) ($donnees['date_debut'] ?? '');
+    $dateFin = (string) ($donnees['date_fin'] ?? '');
+    $dateJour = (string) ($donnees['date_jour'] ?? '');
+
+    $saisie = [
+        'client' => (string) ($donnees['client'] ?? ''),
+        'menu' => $menu,
+        'couverts' => $couverts,
+        'date_debut' => $dateDebut,
+        'date_fin' => $dateFin,
+    ];
+
+    $codesMenus = $pdo->query('SELECT code FROM menus')->fetchAll(PDO::FETCH_COLUMN);
+
+    // R1, R2, R3, R4 dans cet ordre : chaque contrôle renvoie null (accepté) ou le message de refus.
+    $refus = Validation::verifierSaisies((string) ($donnees['client'] ?? ''), $menu, $couverts, $codesMenus)
+        ?? Validation::verifierDates($dateDebut, $dateFin)
+        ?? Delai::verifier($dateJour, $dateDebut)
+        ?? Disponibilite::verifier($pdo, $dateDebut, $dateFin, (int) $couverts);
+
+    if ($refus !== null) {
+        afficherAccueil($pdo, $refus, 'erreur', $saisie, $dateJour);
+        return;
+    }
+
+    // Prix du couvert lu dans la table menus (requête préparée), puis calcul du montant (T5).
+    $stmt = $pdo->prepare('SELECT prix FROM menus WHERE code = :code');
+    $stmt->execute([':code' => $menu]);
+    $prixCouvert = (int) $stmt->fetchColumn();
+
+    $montant = Tarif::calculerMontant(
+        $prixCouvert,
+        (int) $couverts,
+        Dates::nombreJours($dateDebut, $dateFin),
+        Dates::ecartJours($dateJour, $dateDebut)
+    );
+
+    // date_reservation = la date du jour du formulaire (jamais l'horloge du serveur).
+    $stmt = $pdo->prepare(
+        'INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+         VALUES (:client, :menu, :couverts, :date_debut, :date_fin, :montant, :statut, :date_reservation)'
+    );
+    $stmt->execute([
+        ':client' => $client,
+        ':menu' => $menu,
+        ':couverts' => (int) $couverts,
+        ':date_debut' => $dateDebut,
+        ':date_fin' => $dateFin,
+        ':montant' => $montant,
+        ':statut' => 'confirmee',
+        ':date_reservation' => $dateJour,
+    ]);
+    $numero = $pdo->lastInsertId();
+
+    afficherAccueil(
+        $pdo,
+        'Réservation n° ' . $numero . ' enregistrée. Montant : ' . number_format($montant, 0, '', ' ') . ' Ar.',
+        'succes',
+        [],
+        $dateJour
+    );
+});
+
+// T6 : annulation (R8). Le message vient de Annulation::annuler.
+Flight::route('POST /annuler/@id', function (string $id) {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
+    $dateJour = (string) ($donnees['date_jour'] ?? '');
+
+    $resultat = Annulation::annuler($pdo, $id, $dateJour);
+
+    afficherAccueil($pdo, $resultat['message'], $resultat['ok'] ? 'succes' : 'erreur', [], $dateJour);
+});
 
 Flight::start();
