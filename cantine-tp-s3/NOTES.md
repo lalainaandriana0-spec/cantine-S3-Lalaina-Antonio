@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| Étudiant A | RABENANDRASANA Lalaina Andrianina | ETU004796 | lalainaandriana0-spec |
+| Étudiant B | RANOASY Safidimahafaka Antonio | ETU004897 | IDENTIFIANT_GITHUB_ANTONIO |
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/lalainaandriana0-spec/cantine-S3-Lalaina-Antonio.git
 
 ---
 
@@ -80,7 +80,11 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ## Nos décisions
 
-(Écrivez ici les choix du binôme : où se trouve chaque règle, pourquoi, les difficultés.)
+- **Une règle = une classe** dans `src/` : `Validation` (R1 et R2), `Delai` (R3), `Disponibilite` (R4), `Tarif` (R5, R6, R7), `Annulation` (R8). Les routes sont dans `public/index.php`.
+- **Contrat commun** : une règle renvoie `null` si la demande est acceptée, sinon le message de refus qui commence par le numéro de la règle (« R1 : ... »). La route s'arrête au premier refus et n'enregistre rien. `Annulation::annuler` renvoie un tableau `ok` / `message`.
+- **Date du jour** : elle vient du champ du formulaire, jamais de l'horloge du serveur.
+- **SQL** : uniquement des requêtes préparées. Les annulations ne suppriment rien : le statut passe à `annulee`.
+- Le fichier `TACHES.md` cité dans le guide n'existe pas dans le kit : nous avons choisi nous-mêmes les noms et les signatures des classes et des fonctions.
 
 ---
 
@@ -88,12 +92,12 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les contrôles du navigateur (champ « nombre », champ « date ») se contournent facilement : on peut modifier la page avec les outils du navigateur ou envoyer la requête sans passer par le formulaire. Le serveur doit donc revérifier toutes les données. Ici, le formulaire est en texte libre pour pouvoir essayer des valeurs fausses comme « abc » ou « 10/04/2026 ».
+2. (réponse d'Antonio)
+3. Un ordre fixe (R1, R2, R3, R4) rend le résultat prévisible : un seul refus s'affiche, et c'est toujours le même pour une même saisie. Exemple : des couverts « abc » avec la date « 2026-02-30 » violent R1 et R2, mais seul R1 s'affiche. L'ordre est aussi nécessaire parce que R4 parcourt les jours de la période, ce qui n'a de sens que si les dates sont valides (R2).
 
 ### Niveau 2
 
 1. 
 2. 
-3. 
+3.
