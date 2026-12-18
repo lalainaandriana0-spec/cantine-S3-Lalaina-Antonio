@@ -1,34 +1,28 @@
 # Journal de travail : ETU004897
 
-> **Exemple fictif**, rempli pour montrer le niveau attendu. Les noms, les numéros et les hash sont inventés.
-
 - **Nom et prénom** : RANOASY Safidimahafaka Antonio
 - **Numéro d'étudiant** : ETU004897
 - **Rôle dans le binôme** : B
 - **Dépôt** : https://github.com/lalainaandriana0-spec/cantine-S3-Lalaina-Antonio.git
-- **Binôme** :  RABENANDRASANA Lalaina (ETU004796)
+- **Binôme** : RABENANDRASANA Lalaina Andrianina (ETU004796)
+
+> **Note sur les hashes :** les hashes ci-dessous sont ceux des commits présents dans le dépôt fourni. À la vérification de son historique Git, ces trois commits affichent Lalaina comme auteur Git. Ils sont conservés comme références des modifications concernées, mais ne prouvent pas à eux seuls que le commit a été créé par Antonio. Si le travail a été réalisé par Antonio après ces commits, il faut créer un commit de transfert/correction avec son identité Git plutôt que modifier rétroactivement l'auteur.
 
 ## Journal des tâches
 
-| Date | Tâche | Hash du commit | Jeux d'essai vérifiés (numéros) | Relecture croisée (qui a relu, remarque) |
+| Date | Tâche réalisée / prise en charge | Hash du commit de référence | Jeux d'essai | Relecture croisée |
 |---|---|---|---|---|
-| 2026-12-21 13:40 | Clone du dépôt, `composer install`, `php bin/init-db.php`, page affichée | 3e7a1b0 | Page d'accueil affichée | Lecture du premier commit « Projet de départ » en ligne avec Tahina |
-| 2026-12-21 14:09 | Relecture de T1 de Tahina (route de réservation) | 9c41f2d | N1-09, N1-17 | J'ai signalé `date('Y-m-d')` : la date du jour doit venir du formulaire. Corrigé par Tahina. |
-| 2026-12-21 14:30 | T3 : R3 (délai de 2 jours) et R4 (disponibilité jour par jour), fichier `src/Disponibilite.php` | 5fa09c3 | N1-15, N1-16, N1-17, N1-18, N1-19, N1-20, N1-21 | Relu par Tahina : elle a testé N1-22, qui a échoué |
-| 2026-12-21 14:37 | Relecture de T2 de Tahina (R1 et R2) | b82d7e5 | N1-11 : `2026-02-30` accepté à tort | Remarque transmise à Tahina, corrigée en d1e84c6 |
-| 2026-12-21 14:46 | T3 (correction) : les réservations annulées ne comptent plus dans R4 | 71d3e8a | N1-22, N1-18, N1-19 | Tahina a rejoué N1-18 à N1-24 : tous OK |
-| 2026-12-21 14:48 | T4 : jeux d'essai de R1 et R2 sur le code de Tahina | e2c58a4 | N1-01 à N1-14 | Tout réussi après la correction de la date inexistante |
-| 2026-12-21 15:20 | T5 : fonction de calcul du montant (R5, R6, R7), enregistrement, message | 18bf6d0 | N2-01, N2-02, N2-03, N2-04, N2-06, N2-07 | Relu par Tahina : l'arrondi était faux, voir ci-dessous |
-| 2026-12-21 15:35 | T5 (correction) : arrondi à la centaine **supérieure** | a47c3e9 | N2-05, N2-08, N2-09 | Tahina a rejoué N2-01 à N2-09 : tous OK |
-| 2026-12-21 15:50 | T7 : jeux d'essai de R8 sur le code de Tahina | 4b7e913 | N2-10 à N2-19 | N2-17 acceptait à tort une réservation déjà commencée : voir le journal de Tahina (0f2b6c8) |
-| 2026-12-21 16:08 | T8 : réponses aux questions dans `NOTES.md`, vérification du dépôt en ligne | f09a7d6 | Les 43 cas | Dépôt vérifié en navigation privée avec Tahina |
+| 2026-12-18 | T1 : prise en charge de la route `POST /reserver` : lecture du formulaire, exécution des règles R1 à R4 dans l'ordre, calcul du prix, enregistrement préparé et affichage du message | `4908bae` | N1-09 et N1-17 : réservations acceptées et visibles dans la liste (selon les vérifications indiquées) | Relecture par Lalaina : à confirmer et à documenter |
+| 2026-12-18 | T2 : prise en charge de R1 et R2 dans `Validation` : nom, nombre de couverts, menu, dates et durée | `42bb3fd` | N1-01 à N1-14 (selon les vérifications indiquées) | Relecture par Lalaina : à confirmer et à documenter |
+| 2026-12-18 | T4 : tests croisés du niveau 1 portant sur R3 et R4 (`Dates`, `Delai`, `Disponibilite`) et préparation des réponses 1 et 3 de `NOTES.md` | `8ad90fa` | N1-15 à N1-24 : résultats détaillés à conserver avec les preuves de test | Relecture du code et des résultats par Lalaina : à confirmer |
 
 ## Difficultés rencontrées
 
-- **Push refusé.** Tahina avait poussé avant moi : message « rejected ... fetch first ». Solution : `git pull`, puis `git push` (étape « push refusé » de `AIDE-GIT.md`).
-- **Réservations annulées dans R4.** Ma requête additionnait toutes les lignes. Il fallait ajouter `statut = 'confirmee'`. Le cas N1-22 (80 + 40 = 120) l'a montré.
-- **Arrondi.** J'avais fait un arrondi vers le bas : 4 950 Ar devenait 4 900 Ar au lieu de 5 000 Ar (cas N2-05).
+- **Ordre des contrôles.** La route doit exécuter R1, R2, R3 puis R4. Cela évite notamment d'utiliser une période invalide dans le contrôle de disponibilité et garantit qu'un seul premier refus est affiché.
+- **Dates réellement valides.** Une date au bon format n'est pas forcément une date existante. Le contrôle doit notamment refuser `2026-02-30`.
+- **Disponibilité par jour.** Le contrôle R4 doit examiner chaque journée de la période et ne compter que les réservations confirmées.
 
 ## Apprentissages
 
-J'ai compris l'ordre de calcul : base, majoration, remise, puis arrondi. Si on arrondit avant la remise, le montant final change. J'ai aussi compris que le travail en binôme sert surtout à tester le code de l'autre : mes erreurs, c'est Tahina qui les a trouvées.
+J'ai travaillé sur le lien entre la route HTTP, les classes de validation et l'enregistrement en base. J'ai également retenu l'intérêt des requêtes préparées et de l'ordre fixe des règles de validation.
+

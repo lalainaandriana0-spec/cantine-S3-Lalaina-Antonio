@@ -1,20 +1,21 @@
-# Journal IA : ETU1042
+# Journal IA : ETU004796
 
-> **Exemple fictif.** Chaque usage est déclaré, vérifié, et la décision est justifiée.
-
-- **Nom et prénom** :  RABENANDRASANA Lalaina Andrianina
+- **Nom et prénom** : RABENANDRASANA Lalaina Andrianina
 - **Numéro d'étudiant** : ETU004796
 
 ## Usages de l'IA
 
+J'ai utilisé l'IA (Claude) pour avancer dans ce TP. Elle m'a fourni du code, que je déclare ci-dessous ligne par ligne.
+
 | N° | Date | Outil | Demande (résumé) | Réponse : gardée, modifiée ou rejetée (pourquoi) | Vérification faite | Hash du commit |
 |---|---|---|---|---|---|---|
-| 1 | 2026-12-21 14:10 | Claude | Comment lire les champs d'un formulaire POST avec Flight 3 ? | **Gardée.** Même méthode que l'aide-mémoire de `NOTES.md` (`Flight::request()->data->getData()`). | Essai dans le navigateur avec N1-09 : la réservation apparaît dans la liste | 9c41f2d |
-| 2 | 2026-12-21 14:28 | ChatGPT | Écris une fonction PHP qui vérifie qu'une date AAAA-MM-JJ est valide | **Modifiée.** La fonction proposée utilisait seulement `createFromFormat` et acceptait `2026-02-30` (devenu le 2 mars). J'ai ajouté la comparaison entre la date reformatée et le texte saisi. | N1-11 : refusé avec R2 après modification. Les cas N1-10, N1-12, N1-14 restent corrects. | d1e84c6 |
-| 3 | 2026-12-21 15:12 | Claude | Comment écrire un remboursement par paliers en PHP ? | **Rejetée en partie.** La réponse proposait `DELETE FROM reservations`. L'énoncé demande de changer le statut et de garder la ligne. J'ai gardé seulement la structure `if / elseif` avec les bornes 7 et 3. | N2-10 à N2-16 : les paliers 100 %, 50 % et 0 % sont corrects ; la ligne reste dans la table (vérifié dans la liste de la page) | 6d9e0b2 |
-| 4 | 2026-12-21 15:40 | Claude | Comment obtenir l'écart en jours entre deux dates, avec un signe ? | **Gardée après un test.** `diff()->format('%r%a')` donne un nombre négatif quand la seconde date est avant la première. Je l'ai vérifié avant de l'utiliser pour le refus. | N2-17 : refusé avec R8 (écart négatif) | 0f2b6c8 |
+| 1 | 2026-12-18 | Claude | J'ai donné le guide du TP et demandé de continuer à l'étape 3 : écrire les squelettes `Validation` et `Annulation` | **Gardée** telle quelle : les deux classes ne refusent rien, comme le demande le guide | `php -l` sans erreur, page `http://localhost:8000` affichée | 55927ee, 78de7be |
+| 2 | 2026-12-18 | Claude | J'ai demandé d'écrire la route `POST /reserver` (T1) | **Gardée** : ordre R1, R2, R3, R4, puis prix et enregistrement, requêtes préparées | N1-09 et N1-17 testés dans le navigateur, la réservation apparaît dans la liste | 4908bae  |
+| 3 | 2026-12-18 | Claude | J'ai demandé d'écrire les règles R1 et R2 dans `Validation` | **Gardée** | N1-01 à N1-14 avec `verifier.py` (script fourni par Claude) et quelques cas à la main | 42bb3fd |
+| 4 | 2026-12-18 | Claude | J'ai demandé le code de `Dates`, `Delai`, `Disponibilite` et `Tarif` (classes confiées à Antonio) et je les lui ai transmises | **Gardée**. Ces fichiers sont commités par Antonio : voir son journal | N1-15 à N1-24 testés sur le code d'Antonio |  |
+| 5 | 2026-12-18 | Claude | J'ai demandé le plan des étapes, les commandes Git, les textes des journaux et des brouillons pour les réponses de `NOTES.md` | **Gardée** comme base : les réponses de `NOTES.md` sont celles que je peux expliquer | `git status` avant chaque commit, `git log --author` pour les hash |  |
 
 ## Bilan personnel
 
-- Une réponse de l'IA que j'ai trouvée fausse ou incomplète, et comment je l'ai vu : la validation de date (n° 2). Le cas limite N1-11 a montré qu'elle acceptait une date inexistante. Sans ce jeu d'essai, je ne l'aurais pas vu.
-- Une partie de mon code que je sais expliquer sans l'aide de l'IA : les paliers de R8. Pour 3 jours, le remboursement est de 50 % ; pour 2 jours, de 0 %. La borne est `>= 3`.
+- Une réponse de l'IA que j'ai trouvée fausse ou incomplète, et comment je l'ai vu : le guide annonce un montant de 0 à T1, et l'IA m'a prévenue que les montants attendus seraient 150 000 Ar (N1-09) et 66 000 Ar (N1-17) à cause de `Tarif`. Je l'ai vérifié sur la page. L'IA a aussi signalé que `TACHES.md`, cité par le guide, n'existe pas dans le kit : nous avons donc choisi nous-mêmes les signatures.
+- Une partie de mon code que je sais expliquer sans l'aide de l'IA : À_REMPLIR
